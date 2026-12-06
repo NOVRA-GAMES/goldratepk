@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Sarafa Live Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Sarafa Live <span>Admin</span></div>
+    <div id="who"></div>
+  </header>
+
+  <section id="login" class="hidden center">
+    <h2>Admin login</h2>
+    <p>Sign in with the Google account that is listed in <code>admins/{uid}</code>.</p>
+    <button id="btnLogin" class="primary">Sign in with Google</button>
+    <p id="loginMsg" class="muted"></p>
+  </section>
+
+  <main id="main" class="hidden">
+    <div id="demoBanner" class="banner hidden">DEMO MODE: sample data, nothing is saved. Paste your Firebase config in <code>firebase-config.js</code>.</div>
+    <nav id="tabs">
+      <button data-tab="shops" class="active">Shops <b id="cntPending"></b></button>
+      <button data-tab="flagged">Flagged rates <b id="cntFlagged"></b></button>
+      <button data-tab="feedback">Feedback <b id="cntFeedback"></b></button>
+      <button data-tab="purchases">Payments <b id="cntPurchases"></b></button>
+      <button data-tab="notify">Send notification</button>
+      <button data-tab="settings">Market &amp; settings</button>
+    </nav>
+
+    <div class="toolbar">
+      <label>City <select id="city"></select></label>
+      <button id="btnRefresh">Refresh</button>
+      <span id="status" class="muted"></span>
+    </div>
+
+    <section data-panel="shops">
+      <div class="seg">
+        <button data-filter="pending" class="active">Pending</button>
+        <button data-filter="approved">Approved</button>
+        <button data-filter="rejected">Rejected / suspended</button>
+      </div>
+      <div id="shopList" class="cards"></div>
+    </section>
+
+    <section data-panel="flagged" class="hidden">
+      <p class="muted">Rates more than the limit away from the city median are hidden until you decide.</p>
+      <div id="flaggedList" class="cards"></div>
+    </section>
+
+    <section data-panel="feedback" class="hidden">
+      <div class="seg">
+        <button data-fb="new" class="active">New</button>
+        <button data-fb="done">Done</button>
+      </div>
+      <div id="feedbackList" class="cards"></div>
+    </section>
+
+    <section data-panel="purchases" class="hidden">
+      <p class="muted">Play purchases are verified by the Cloud Function. Anything "pending" or "needs_review" can be confirmed here by hand (also use this for cash payments).</p>
+      <div id="purchaseList" class="cards"></div>
+    </section>
+
+    <section data-panel="notify" class="hidden">
+      <div class="card form">
+        <label>Send to
+          <select id="bcCity"><option value="all">All users</option></select>
+        </label>
+        <label>Title <input id="bcTitle" maxlength="60" placeholder="Gold rate update"></label>
+        <label>Message <textarea id="bcBody" maxlength="300" rows="4" placeholder="Short message"></textarea></label>
+        <button id="btnSend" class="primary">Send</button>
+        <p class="muted">Shows as the news card in the app. Push notification is sent by the Cloud Function (Blaze plan). Without it, use Firebase console &gt; Messaging with topic <code>all</code> or <code>city_&lt;id&gt;</code>.</p>
+      </div>
+      <h3>Sent</h3>
+      <div id="bcList" class="cards"></div>
+    </section>
+
+    <section data-panel="settings" class="hidden">
+      <div class="card form">
+        <h3>World reference (fallback)</h3>
+        <p class="muted">The app fetches live prices itself; this is used only when that fails.</p>
+        <label>Gold USD/oz <input id="refGold" type="number" step="0.01"></label>
+        <label>Silver USD/oz <input id="refSilver" type="number" step="0.01"></label>
+        <label>USD to PKR <input id="refPkr" type="number" step="0.01"></label>
+        <button id="btnRef">Save reference</button>
+      </div>
+      <div class="card form">
+        <h3>Business rules</h3>
+        <label>Flag rates more than (%) from median <input id="cfgFlag" type="number" step="0.5"></label>
+        <label>Sponsored shops shown (max) <input id="cfgSponsored" type="number"></label>
+        <label>Founding shops per city <input id="cfgFoundingLimit" type="number"></label>
+        <label>Founding free days <input id="cfgFoundingDays" type="number"></label>
+        <label>Ads for 24 h user Premium <input id="cfgAds" type="number" min="1" max="10"></label>
+        <label>Days in a row for bonus week <input id="cfgStreak" type="number" min="2" max="30"></label>
+        <label><input id="cfgServerReminders" type="checkbox"> Server sends the 9 AM reminder (Cloud Functions deployed)</label>
+        <button id="btnCfg">Save rules</button>
+      </div>
+      <div class="card form">
+        <h3>City summary</h3>
+        <p class="muted">Rebuild the selected city's summary now (normally automatic).</p>
+        <button id="btnRecompute">Recompute summary</button>
+        <pre id="summaryView" class="mono"></pre>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <form method="dialog">
+      <h3 id="dlgTitle"></h3>
+      <div id="dlgBody"></div>
+      <menu><button value="cancel">Close</button><button id="dlgOk" value="ok" class="primary">OK</button></menu>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
